@@ -1,0 +1,12 @@
+[package]
+name = "bst-android"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+bst-core.workspace = true
+bst-adb.workspace = true
+

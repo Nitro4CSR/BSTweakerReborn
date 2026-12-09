@@ -1,0 +1,30 @@
+[package]
+name = "bst-gui"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+publish.workspace = true
+license.workspace = true
+description = "BSTweaker Reborn desktop UI (egui/eframe)"
+
+[[bin]]
+name = "BSTweakerReborn"
+path = "src/main.rs"
+
+[dependencies]
+bst-core.workspace = true
+bst-android.workspace = true
+bst-bluestacks.workspace = true
+bst-engine.workspace = true
+# glow (OpenGL) backend: smaller and faster to build than wgpu; screenshots work with both.
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "accesskit", "clipboard", "links", "x11", "wayland"] }
+egui_extras = { version = "0.37", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Security", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+static_vcruntime = "3"

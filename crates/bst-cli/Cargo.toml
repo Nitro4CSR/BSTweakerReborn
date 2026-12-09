@@ -1,0 +1,17 @@
+[package]
+name = "bst-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+bst-core.workspace = true
+bst-engine.workspace = true
+bst-bluestacks.workspace = true
+bst-adb.workspace = true
+bst-android.workspace = true
+
+[build-dependencies]
+static_vcruntime = "3"

@@ -1,0 +1,30 @@
+# Rust build output
+/target/
+/src/            # stale build output from before the workspace moved to the repo root
+**/*.rs.bk
+
+# Reverse-engineering material (decompiled code, RE scripts) — kept local, never published
+/re/
+
+# 6.9.2 DevExpress icons baked in at build time from this folder — commercial, local only
+/crates/bst-gui/icons/
+/icons/
+
+# Build output and third-party runtime assets (not ours to redistribute)
+/dist/
+/Utils/
+*.dll
+*.exe
+*.apk
+*.vhd
+*.vhdx
+*.vdi
+
+# Remote-run development harness — local only
+/bench/
+
+# misc
+__pycache__/
+.vs/
+.idea/
+*.log

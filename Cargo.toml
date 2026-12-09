@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/bst-core",
+    "crates/bst-adb",
+    "crates/bst-android",
+    "crates/bst-bluestacks",
+    "crates/bst-engine",
+    "crates/bst-gui",
+    "crates/bst-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+bst-core = { path = "crates/bst-core" }
+bst-adb = { path = "crates/bst-adb" }
+bst-android = { path = "crates/bst-android" }
+bst-bluestacks = { path = "crates/bst-bluestacks" }
+bst-engine = { path = "crates/bst-engine" }
