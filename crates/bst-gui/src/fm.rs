@@ -431,6 +431,18 @@ impl FileManager {
 
     // ---------- commands ----------
 
+    /// Start the instance this panel is pointed at. Non-blocking; once the instance has booted the
+    /// user refreshes the panel to list it. 6.9.2 started instances from the main grid only.
+    fn start_instance(&mut self, vm: &str, engine: &Engine) {
+        let (e, tx, name) = (engine.clone(), self.tx.clone(), vm.to_owned());
+        self.status.push(format!("FileManager.Start:{name}"));
+        std::thread::spawn(move || {
+            let ok = e.start_vm(&name);
+            let result = if ok { Ok(name) } else { Err("Start failed".to_owned()) };
+            let _ = tx.send(Msg::Done { label: "Start".into(), result, refresh: [false, false], focus: None });
+        });
+    }
+
     fn cmd_open(&mut self, engine: &Engine) {
         if let Some(c) = self.panels[self.active].cursor {
             self.open_row(self.active, c, engine);
@@ -751,6 +763,18 @@ impl FileManager {
                     if let Some(s) = pick.filter(|s| *s != cur) {
                         self.active = i;
                         self.set_source(i, s, engine);
+                    }
+                    // Start the instance this panel is connected to (only that one, and only when it is idle).
+                    if let Source::Vm(vm) = &cur {
+                        if !vm.is_empty() && engine.rows().iter().any(|r| &r.name == vm && !r.is_running && !r.is_busy) {
+                            let vm = vm.clone();
+                            ui.add_space(6.0);
+                            let b = ui.add_enabled(enabled, Button::new(RichText::new(lang.t("sbFMStart.Text", "\u{25B6} Start")).small()).min_size(vec2(0.0, 18.0)));
+                            if b.on_hover_text("Start this instance (then Refresh once it has booted)").clicked() {
+                                self.active = i;
+                                self.start_instance(&vm, engine);
+                            }
+                        }
                     }
                 });
             });
@@ -1170,6 +1194,10 @@ impl FileManager {
                         }
                     });
                 }
+            }
+            if result.is_none() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                // Enter confirms the open popup (OK: rename / create / delete); a message box just dismisses.
+                result = Some(!matches!(&d, Dialog::Message(_)));
             }
             if ui.input(|i| i.key_pressed(Key::Escape)) {
                 result = Some(false);
