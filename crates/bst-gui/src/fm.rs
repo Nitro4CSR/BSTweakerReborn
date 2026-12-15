@@ -189,6 +189,8 @@ pub struct FileManager {
     pub favourites_dirty: bool,
     sources: Vec<(Source, String)>,
     del_hover: bool,
+    /// UI density factor set by the host each frame (1.0 = normal); scales list row heights.
+    pub density: f32,
 }
 
 fn fmt_size(len: i64, folder: &str) -> String {
@@ -233,6 +235,7 @@ impl FileManager {
             favourites_dirty: false,
             sources: vec![],
             del_hover: false,
+            density: 1.0,
         }
     }
 
@@ -861,6 +864,7 @@ impl FileManager {
         if is_android {
             headers.extend([(SortCol::Owner, "Column.Owner.Caption", "Owner"), (SortCol::Group, "Column.Group.Caption", "Group"), (SortCol::Attr, "Column.Attribute.Caption", "Attribute")]);
         }
+        let row_h = (20.0_f32 * self.density).round().max(15.0);
         let mut clicked: Option<(usize, Modifiers)> = None;
         let mut double: Option<usize> = None;
         let mut menu: Option<(Option<usize>, &'static str)> = None;
@@ -882,7 +886,7 @@ impl FileManager {
         }
         let ncols = headers.len();
         tb.auto_shrink([false, false])
-            .header(20.0, |mut h| {
+            .header(row_h, |mut h| {
                 for (k, (sc, key, en)) in headers.iter().enumerate() {
                     h.col(|ui| {
                         let arrow = match p.sort {
@@ -907,7 +911,7 @@ impl FileManager {
                 }
             })
             .body(|body| {
-                body.rows(20.0, p.len(), |mut row| {
+                body.rows(row_h, p.len(), |mut row| {
                     let pos = row.index();
                     let Some(r) = p.row(pos) else { return };
                     let selected = p.sel.contains(&r.full) || (p.sel.is_empty() && p.cursor == Some(pos) && active);

@@ -433,7 +433,8 @@ impl App {
 
     fn grid_row(&mut self, ui: &mut Ui, r: &VmRow, any_progress: bool, all: &[VmRow]) {
         let w = ui.available_width();
-        let (rect, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
+        let row_h = (32.0_f32 * self.settings.ui_density_factor()).round().max(22.0);
+        let (rect, resp) = ui.allocate_exact_size(vec2(w, row_h), Sense::click());
         let col = self.col;
         let p = ui.painter().clone();
         if r.is_busy {
@@ -1363,6 +1364,54 @@ impl App {
             self.settings.set_check_update_index(idx);
             let _ = self.settings.save();
         }
+
+        // UI size / UI density / scroll speed (new; applied live, saved to settings.json)
+        let mut sy = 180.0;
+        let ui_size_t = self.t("lcUiSizeTitle.Text", "UI size").to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy, col_w, 18.0), |ui| ui.label(ui_size_t));
+        let mut sz = self.settings.ui_size().to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy + 20.0, col_w, 24.0), |ui| {
+            ComboBox::from_id_salt("ui_size").width(col_w).selected_text(&sz).show_ui(ui, |ui| {
+                for o in ["Small", "Medium", "Large"] {
+                    ui.selectable_value(&mut sz, o.to_owned(), o);
+                }
+            })
+        });
+        if sz != self.settings.ui_size() {
+            self.settings.set_ui_size(&sz);
+            let _ = self.settings.save();
+        }
+        sy += 52.0;
+        let ui_dens_t = self.t("lcUiDensityTitle.Text", "UI density").to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy, col_w, 18.0), |ui| ui.label(ui_dens_t));
+        let mut den = self.settings.ui_density().to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy + 20.0, col_w, 24.0), |ui| {
+            ComboBox::from_id_salt("ui_density").width(col_w).selected_text(&den).show_ui(ui, |ui| {
+                for o in ["Dense", "Normal", "Relaxed"] {
+                    ui.selectable_value(&mut den, o.to_owned(), o);
+                }
+            })
+        });
+        if den != self.settings.ui_density() {
+            self.settings.set_ui_density(&den);
+            let _ = self.settings.save();
+        }
+        sy += 52.0;
+        let scroll_t = self.t("lcScrollSpeedTitle.Text", "Scroll speed").to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy, col_w, 18.0), |ui| ui.label(scroll_t));
+        let mut scr = self.settings.scroll_speed().to_owned();
+        Self::place(ui, Self::at(right, 0.0, sy + 20.0, col_w, 24.0), |ui| {
+            ComboBox::from_id_salt("scroll_speed").width(col_w).selected_text(&scr).show_ui(ui, |ui| {
+                for o in ["Slow", "Normal", "Fast", "Very Fast"] {
+                    ui.selectable_value(&mut scr, o.to_owned(), o);
+                }
+            })
+        });
+        if scr != self.settings.scroll_speed() {
+            self.settings.set_scroll_speed(&scr);
+            let _ = self.settings.save();
+        }
+
         ui.allocate_rect(area, Sense::hover());
     }
 
@@ -1470,6 +1519,8 @@ impl App {
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(1000.0, 640.0)));
         } else if !embedded_fm && self.fm_window_grown {
             self.fm_window_grown = false;
+            // Leaving the FM resets to the windowed main view, even if the user maximised while in it.
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(false));
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(820.0, 420.0)));
         }
     }
@@ -1585,6 +1636,22 @@ fn group<R>(col: Colors, ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui) -> 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // Global UI preferences: size (zoom), density (spacing + list row heights), scroll speed.
+        let density = self.settings.ui_density_factor();
+        let zoom = self.settings.ui_size_factor();
+        if (ctx.zoom_factor() - zoom).abs() > f32::EPSILON {
+            ctx.set_zoom_factor(zoom);
+        }
+        let scroll_mul = self.settings.scroll_speed_mul();
+        if (scroll_mul - 1.0).abs() > f32::EPSILON {
+            ctx.input_mut(|i| i.smooth_scroll_delta *= scroll_mul);
+        }
+        ctx.all_styles_mut(|s| {
+            s.spacing.item_spacing.y = (4.0_f32 * density).round();
+            s.spacing.button_padding.y = (3.0_f32 * density).round().max(1.0);
+            s.spacing.interact_size.y = (18.0_f32 * density).round();
+        });
+        self.fm.density = density;
         self.frame_no += 1;
         self.pump();
 

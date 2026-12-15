@@ -124,4 +124,51 @@ impl Settings {
     pub fn set_check_update_index(&mut self, v: usize) {
         self.set("CheckUpdateIndex", (v as i64).into());
     }
+
+    // New (not in 6.9.2): global UI appearance. Applied live every frame; saved to settings.json.
+    /// UI size: "Small" | "Medium" (default) | "Large". Drives the egui zoom factor.
+    pub fn ui_size(&self) -> &str {
+        self.str("UiSize").unwrap_or("Medium")
+    }
+    pub fn set_ui_size(&mut self, v: &str) {
+        self.set("UiSize", v.into());
+    }
+    pub fn ui_size_factor(&self) -> f32 {
+        match self.ui_size() {
+            "Small" => 0.85,
+            "Large" => 1.20,
+            _ => 1.0,
+        }
+    }
+    /// UI density: "Dense" | "Normal" (default) | "Relaxed". Scales spacing and list row heights.
+    pub fn ui_density(&self) -> &str {
+        self.str("UiDensity").unwrap_or("Normal")
+    }
+    pub fn set_ui_density(&mut self, v: &str) {
+        self.set("UiDensity", v.into());
+    }
+    pub fn ui_density_factor(&self) -> f32 {
+        match self.ui_density() {
+            "Dense" => 0.78,
+            "Relaxed" => 1.28,
+            _ => 1.0,
+        }
+    }
+    /// Mouse-wheel scroll speed: "Slow" (egui default) | "Normal" (default, faster) | "Fast".
+    pub fn scroll_speed(&self) -> &str {
+        self.str("ScrollSpeed").unwrap_or("Normal")
+    }
+    pub fn set_scroll_speed(&mut self, v: &str) {
+        self.set("ScrollSpeed", v.into());
+    }
+    /// Multiplier applied to the per-frame scroll delta (works for both line- and pixel-unit input,
+    /// unlike egui's `line_scroll_speed`). "Slow" = 1.0 (egui default feel).
+    pub fn scroll_speed_mul(&self) -> f32 {
+        match self.scroll_speed() {
+            "Slow" => 1.8,
+            "Fast" => 4.5,
+            "Very Fast" => 7.5,
+            _ => 3.0,
+        }
+    }
 }
