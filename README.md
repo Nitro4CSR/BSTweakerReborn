@@ -1,4 +1,8 @@
-# BSTweaker Reborn
+<p align="center">
+  <img src="crates/bst-gui/assets/app-icon.svg" alt="BSTweaker Reborn" width="180">
+</p>
+
+<h1 align="center">BSTweaker Reborn</h1>
 
 An open-source Rust re-implementation of **BlueStacks Tweaker 6** (BSTweaker, last release 6.9.2) — the Windows
 utility for managing, rooting and tweaking Android emulator instances.
@@ -21,6 +25,32 @@ utility for managing, rooting and tweaking Android emulator instances.
 * HTTP API (`bst-cli serve`) and a headless CLI (`bst-cli`)
 
 See [`docs/`](docs/README.md) for the full design notes, the BlueStacks 5.22 findings and the known-bug list.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/main-info.png" alt="Main window: instance list and Info tab" width="820">
+</p>
+
+| Root | Helpers |
+|:---:|:---:|
+| <img src="docs/images/main-root.png" alt="Root tab" width="400"> | <img src="docs/images/main-helpers.png" alt="Helpers tab" width="400"> |
+| **Device** | **Settings** |
+| <img src="docs/images/main-device.png" alt="Device tab" width="400"> | <img src="docs/images/main-settings.png" alt="Settings tab" width="400"> |
+
+**File Manager** (Windows ⇄ Android), here embedded in the main window:
+
+<p align="center">
+  <img src="docs/images/file-manager.png" alt="File Manager" width="820">
+</p>
+
+Several dark and light themes are built in, e.g. *Dark 3*:
+
+<p align="center">
+  <img src="docs/images/theme-dark3.png" alt="Root tab in the Dark 3 theme" width="600">
+</p>
+
+<sub>Screenshots taken with the built-in `--demo` mode (sample instances, no BlueStacks needed).</sub>
 
 ## Build
 
