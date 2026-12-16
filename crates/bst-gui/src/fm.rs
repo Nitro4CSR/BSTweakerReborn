@@ -542,7 +542,10 @@ impl FileManager {
             return;
         }
         self.pump(engine);
-        let vp = ViewportBuilder::default().with_title("File Manager").with_inner_size([1000.0, 520.0]).with_min_inner_size([760.0, 360.0]);
+        let mut vp = ViewportBuilder::default().with_title("File Manager").with_inner_size([1000.0, 520.0]).with_min_inner_size([760.0, 360.0]);
+        if let Some(icon) = crate::icons::app_icon() {
+            vp = vp.with_icon(icon);
+        }
         ctx.show_viewport_immediate(ViewportId::from_hash_of(VIEWPORT), vp, |ui, _| {
             if ui.ctx().input(|i| i.viewport().close_requested()) {
                 self.open = false;

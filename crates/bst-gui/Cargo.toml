@@ -28,3 +28,5 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_
 
 [build-dependencies]
 static_vcruntime = "3"
+# Writes the app icon (assets/app-icon.ico) into the exe's Windows resources.
+winresource = "0.1"

@@ -126,14 +126,15 @@ fn main() -> eframe::Result {
     let embed_fm = opts.file_manager && opts.screenshot.is_some();
     let size = if embed_fm { [1000.0, 640.0] } else { [820.0, 420.0] };
     let title = format!("BSTweaker Reborn ({}) beta. Support BlueStacks 5.0 - 5.22", app::VERSION);
-    let native = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title(&title)
-            .with_inner_size(size)
-            .with_min_inner_size([820.0, 420.0])
-            .with_position([x, y]),
-        ..Default::default()
-    };
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title(&title)
+        .with_inner_size(size)
+        .with_min_inner_size([820.0, 420.0])
+        .with_position([x, y]);
+    if let Some(icon) = icons::app_icon() {
+        viewport = viewport.with_icon(icon);
+    }
+    let native = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
         "BSTweaker Reborn",
         native,

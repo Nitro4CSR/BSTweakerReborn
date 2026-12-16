@@ -7,6 +7,17 @@ use eframe::egui::{self, pos2, vec2, Color32, ColorImage, CornerRadius, Painter,
 // `BUNDLED_ICONS: &[(&str, &[u8])]` — PNGs found in `bst-gui/icons/` at compile time (may be empty).
 include!(concat!(env!("OUT_DIR"), "/bundled_icons.rs"));
 
+/// The app icon for window title bars / Alt-Tab (the exe's file icon is embedded separately by `build.rs`).
+pub fn app_icon() -> Option<std::sync::Arc<egui::IconData>> {
+    static ICON: std::sync::OnceLock<Option<std::sync::Arc<egui::IconData>>> = std::sync::OnceLock::new();
+    ICON.get_or_init(|| {
+        let img = image::load_from_memory(include_bytes!("../assets/app-icon-256.png")).ok()?.into_rgba8();
+        let (width, height) = img.dimensions();
+        Some(std::sync::Arc::new(egui::IconData { rgba: img.into_raw(), width, height }))
+    })
+    .clone()
+}
+
 fn bundled(name: &str) -> Option<&'static [u8]> {
     BUNDLED_ICONS.iter().find(|(n, _)| *n == name).map(|(_, b)| *b)
 }

@@ -5,6 +5,7 @@
 //!   `icons/` folder at compile time, it is embedded and overrides the built-in; otherwise the GUI uses its
 //!   own icons (vector shapes + the bundled `assets/` PNGs). This replaces the old runtime `<exe>\icons\`
 //!   lookup, so a built exe never needs a loose icons folder next to it.
+//! * Windows: embeds `assets/app-icon.ico` as the exe's icon (Explorer, shortcuts, taskbar pins).
 
 use std::path::Path;
 
@@ -14,6 +15,15 @@ const ICON_NAMES: [&str; 9] =
 
 fn main() {
     static_vcruntime::metabuild();
+
+    println!("cargo:rerun-if-changed=assets/app-icon.ico");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let mut res = winresource::WindowsResource::new();
+        res.set_icon("assets/app-icon.ico");
+        res.set("FileDescription", "BSTweaker Reborn");
+        res.set("ProductName", "BSTweaker Reborn");
+        res.compile().expect("embed Windows resources (app icon)");
+    }
 
     let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
     let icons_dir = Path::new(&manifest).join("icons");
